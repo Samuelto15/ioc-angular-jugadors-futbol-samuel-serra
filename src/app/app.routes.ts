@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'jugadors', pathMatch: 'full' },
@@ -29,6 +30,7 @@ export const routes: Routes = [
   },
   {
     path: 'gestio',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./pages/gestio-jugadors/gestio-jugadors.component').then(
         (m) => m.GestioJugadorsComponent

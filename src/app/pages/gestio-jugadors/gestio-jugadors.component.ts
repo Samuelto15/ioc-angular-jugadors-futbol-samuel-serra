@@ -5,8 +5,8 @@ import { Component } from '@angular/core';
   standalone: true,
   template: `
     <section>
-      <h2>Gestió de jugadors (zona protegida)</h2>
-      <p>Aquesta secció es protegirà amb el guard a l'Exercici 3.</p>
+      <h2>Gestió de jugadors</h2>
+      <p>Secció de gestió de jugadors per a usuaris autenticats.</p>
     </section>
   `,
 })
