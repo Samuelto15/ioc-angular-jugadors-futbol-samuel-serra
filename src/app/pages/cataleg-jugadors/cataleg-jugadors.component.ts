@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FiltreJugadorsComponent } from '../../components/filtre-jugadors/filtre-jugadors.component';
 import { LlistaJugadorsComponent } from '../../components/llista-jugadors/llista-jugadors.component';
 import { Jugador } from '../../models/jugador.model';
@@ -8,7 +8,7 @@ import { JugadorService } from '../../services/jugador.service';
 @Component({
   selector: 'app-cataleg-jugadors',
   standalone: true,
-  imports: [DatePipe, FiltreJugadorsComponent, LlistaJugadorsComponent],
+  imports: [FiltreJugadorsComponent, LlistaJugadorsComponent],
   template: `
     <app-filtre-jugadors (filtreCanviat)="onFiltreCanviat($event)"></app-filtre-jugadors>
 
@@ -22,17 +22,11 @@ import { JugadorService } from '../../services/jugador.service';
 
       @switch (jugadorService.estat().fase) {
         @case ('carregant') {
-          <div class="estat-carregant" role="status" aria-live="polite">
-            <p>Carregant jugadors des de l'API...</p>
-          </div>
+          <p>Carregant jugadors des de l'API...</p>
         }
         @case ('error') {
-          <div class="estat-error" role="alert">
-            <p>{{ jugadorService.error() }}</p>
-            <button type="button" (click)="jugadorService.reintentar()">
-              Reintentar
-            </button>
-          </div>
+          <p>{{ jugadorService.error() }}</p>
+          <button type="button" (click)="jugadorService.reintentar()">Reintentar</button>
         }
         @default {
           <app-llista-jugadors
@@ -42,31 +36,22 @@ import { JugadorService } from '../../services/jugador.service';
         }
       }
     </section>
-
-    <aside class="detall" aria-live="polite">
-      <h3>Detall del jugador</h3>
-      @if (jugadorSeleccionat) {
-        <div class="info-detall">
-          <h4>{{ jugadorSeleccionat.nom }} (#{{ jugadorSeleccionat.dorsal }})</h4>
-          <p><strong>Posició:</strong> {{ jugadorSeleccionat.posicio }}</p>
-          <p><strong>Data de debut:</strong> {{ jugadorSeleccionat.dataDebut | date:'dd/MM/yyyy' }}</p>
-          <p><strong>Descripció:</strong> {{ jugadorSeleccionat.descripcio }}</p>
-        </div>
-      } @else {
-        <p>Seleccioneu un jugador per veure'n el detall.</p>
-      }
-    </aside>
   `,
 })
 export class CatalegJugadorsComponent implements OnInit {
   readonly jugadorService = inject(JugadorService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   termeCerca = '';
   posicioSeleccionada = '';
-  jugadorSeleccionat: Jugador | null = null;
 
   ngOnInit(): void {
     this.jugadorService.carregarJugadors();
+    this.route.queryParamMap.subscribe((params) => {
+      this.termeCerca = params.get('cerca') ?? '';
+      this.posicioSeleccionada = params.get('posicio') ?? '';
+    });
   }
 
   get jugadorsFiltrats(): Jugador[] {
@@ -82,9 +67,19 @@ export class CatalegJugadorsComponent implements OnInit {
   onFiltreCanviat(filtre: { cerca: string; posicio: string }): void {
     this.termeCerca = filtre.cerca;
     this.posicioSeleccionada = filtre.posicio;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        cerca: this.termeCerca || null,
+        posicio: this.posicioSeleccionada || null,
+      },
+      queryParamsHandling: 'merge',
+    });
   }
 
   seleccionarJugador(jugador: Jugador): void {
-    this.jugadorSeleccionat = jugador;
+    this.router.navigate(['/jugadors', jugador.id], {
+      queryParams: { tab: 'detall' },
+    });
   }
 }
