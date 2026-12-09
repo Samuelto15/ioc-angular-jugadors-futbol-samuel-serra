@@ -1,37 +1,50 @@
-.contenidor {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem;
-}
+.capcalera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: #ffffff;
+  border-bottom: 1px solid #ddd;
 
-h1 {
-  color: #1f2937;
-  margin-bottom: 0.5rem;
-}
-
-.subtitol {
-  color: #6b7280;
-  margin-bottom: 2rem;
-}
-
-.llista-elements {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.5rem;
-}
-
-.contenidor {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 2rem;
-  padding: 1rem;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-@media (max-width: 768px) {
-  .contenidor {
-    grid-template-columns: 1fr;
-    gap: 1rem;
+  h1 {
+    margin: 0;
+    font-size: 1.4rem;
+    color: #1565c0;
   }
+
+  nav {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  a {
+    padding: 0.45rem 0.85rem;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #263238;
+  }
+
+  a.actiu {
+    background: #e3f2fd;
+    color: #0d47a1;
+    font-weight: 700;
+  }
+}
+
+.fil-ariadna {
+  padding: 0.6rem 1.5rem;
+  font-size: 0.9rem;
+  color: #555;
+
+  a {
+    color: #1565c0;
+    text-decoration: none;
+  }
+}
+
+.contenidor {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
 }

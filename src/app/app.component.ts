@@ -1,43 +1,56 @@
-import { Component, inject } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { LlistaJugadorsComponent } from './components/llista-jugadors/llista-jugadors.component';
-import { FiltreJugadorsComponent } from './components/filtre-jugadors/filtre-jugadors.component';
-import { Jugador } from './models/jugador.model';
-import { JugadorService } from './services/jugador.service';
+import { Component, inject, signal } from '@angular/core';
+import {
+  ActivatedRoute,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { filter } from 'rxjs';
+
+interface Molla {
+  etiqueta: string;
+  url: string;
+}
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [DatePipe, LlistaJugadorsComponent, FiltreJugadorsComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+  styleUrl: './app.component.scss',
 })
 export class AppComponent {
-  readonly jugadorService = inject(JugadorService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
-  criterisFiltre = { cerca: '', posicio: '' };
-  jugadorSeleccionat?: Jugador;
+  readonly molles = signal<Molla[]>([]);
 
   constructor() {
-    this.jugadorService.carregarJugadors();
+    this.molles.set(this.construeixMolles());
+    this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe(() => this.molles.set(this.construeixMolles()));
   }
 
-  onFiltreCanviat(filtre: { cerca: string; posicio: string }): void {
-    this.criterisFiltre = filtre;
-    this.jugadorService.carregarJugadors(filtre.cerca);
-  }
+  private construeixMolles(): Molla[] {
+    const molles: Molla[] = [{ etiqueta: 'Inici', url: '/jugadors' }];
+    let url = '';
+    let actual = this.route.root;
 
-  seleccionarJugador(jugador: Jugador): void {
-    this.jugadorSeleccionat = jugador;
-  }
-
-  get jugadorsFiltrats(): Jugador[] {
-    const llista = this.jugadorService.jugadors();
-
-    if (!this.criterisFiltre.posicio) {
-      return llista;
+    while (actual.firstChild) {
+      actual = actual.firstChild;
+      const segments = actual.snapshot.url.map((s) => s.path).join('/');
+      if (segments) {
+        url += `/${segments}`;
+      }
+      const etiqueta = actual.snapshot.data['breadcrumb'];
+      if (etiqueta && molles[molles.length - 1].etiqueta !== etiqueta) {
+        molles.push({ etiqueta, url });
+      }
     }
 
-    return llista.filter((jugador) => jugador.posicio === this.criterisFiltre.posicio);
+    return molles;
   }
 }
