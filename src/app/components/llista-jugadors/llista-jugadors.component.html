@@ -1,10 +1,17 @@
-<div class="llista-elements">
-  @for (jugador of jugadors; track jugador.id) {
-    <app-targeta-jugador
-      [jugador]="jugador"
-      (seleccionar)="seleccionar.emit($event)">
-    </app-targeta-jugador>
-  } @empty {
-    <p class="no-results" role="status">No s'han trobat jugadors amb aquests filtres.</p>
-  }
-</div>
+@if (jugadors.length > 0) {
+  <cdk-virtual-scroll-viewport [itemSize]="itemSize" class="viewport">
+    <div
+      *cdkVirtualFor="let jugador of jugadors; trackBy: trackById"
+      class="fila-jugador"
+    >
+      <app-targeta-jugador
+        [jugador]="jugador"
+        (seleccionar)="seleccionar.emit($event)"
+      />
+    </div>
+  </cdk-virtual-scroll-viewport>
+} @else {
+  <p class="no-results" role="status">
+    No s'han trobat jugadors amb aquests filtres.
+  </p>
+}

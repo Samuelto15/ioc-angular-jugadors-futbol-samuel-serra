@@ -1,5 +1,19 @@
-.llista-elements {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 1.25rem;
+.viewport {
+  height: 460px;
+  width: 100%;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.fila-jugador {
+  height: 220px;
+  box-sizing: border-box;
+  padding: 0.5rem;
+  display: flex;
+  align-items: stretch;
+}
+
+.fila-jugador > app-targeta-jugador {
+  width: 100%;
 }

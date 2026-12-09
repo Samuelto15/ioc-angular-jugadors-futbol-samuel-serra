@@ -7,7 +7,7 @@ Aplicació web feta amb Angular per veure, filtrar i buscar jugadors de futbol c
 - **Branca de treball:** `ra4-navegacio`
 - **API local:** `http://localhost:4301/jugadors` (`npm run api`)
 
-## Què hem fet en aquesta fase (RA4 - Navegació)
+## Què hem fet en aquesta fase (RA4-Navegació)
 - **Rutes i menú:** hem configurat `app.routes.ts` amb el menú principal, ruta comodí (`**` cap a `jugadors`) i el *fil d'Ariadna* a `app.component`.
 - **Paràmetres i `queryParams`:** des del catàleg es filtra a la URL (`?cerca=...&posicio=...`), s'obre el detall `/jugadors/:id` i es canvia de pestanya (`?tab=detall` o `?tab=estadistiques`).
 - **Autenticació i *guard*:** hem creat `AuthService` (amb *signals* i `localStorage`) i `authGuard` per protegir `/gestio` i redirigir a `/login` amb `returnUrl`.
